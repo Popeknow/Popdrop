@@ -1,43 +1,38 @@
-# Popdrop Cloud Storage — Starter MVP
+# PopeBrainn
 
-Private cloud-storage starter with a 100 GB default quota per account, responsive web UI, first-account setup, login, folder organization, upload, download, delete, and cross-device access through the same account.
-
-## Important status
-
-This is a deployable starter application, not an already-hosted cloud service. It stores file bytes on the server's persistent disk (`storage/`) and metadata/sessions in SQLite (`data/`). To make it available over the internet, deploy it to a server with persistent storage, a domain, HTTPS, backups, and enough disk capacity. The 100 GB quota is a per-account application limit; it does not provision 100 GB of hosting automatically.
-
-The first account created through the setup screen is the only account-creation route in this MVP. This matches the initial private-account design. Do not expose an unprotected setup route after account creation.
-
-## Requirements
-
-- Node.js 20 or newer
-- Persistent disk with at least the capacity you intend to offer
-- HTTPS reverse proxy for production (Caddy or Nginx)
+A visual bookmark & second-brain app built with React, TypeScript, Vite, Tailwind CSS and Lucide icons.
 
 ## Run locally
 
 ```bash
-cp .env.example .env
-# Edit .env and set SESSION_SECRET to a long random string
 npm install
-npm start
+npm run dev
 ```
 
-Open `http://localhost:3000`. Create the first private account. The initial quota is 100 GiB. Set `QUOTA_GB` to change it.
+## Build
 
-## Production checklist
+```bash
+npm run build
+npm run preview
+```
 
-1. Set `NODE_ENV=production`, a unique `SESSION_SECRET` (32+ random characters), and `BASE_URL` to your HTTPS domain.
-2. Mount persistent volumes for both `DATA_DIR` and `STORAGE_DIR`.
-3. Configure HTTPS and a request/body-size limit at the reverse proxy that permits the file sizes you intend to support.
-4. Back up both directories together. Test restore procedures.
-5. Monitor disk space, database health, and server logs.
-6. Consider object storage (S3-compatible) for larger deployments, lifecycle/versioning, malware scanning, audit logs, and stronger operational controls.
+## Features
 
-## Current MVP limitations
+- LocalStorage persistence (`popebrainn-v1`)
+- Five starter collections with realistic sample content
+- Create boards and save links, notes, tasks, images and files
+- Real-time global search (`Ctrl/Cmd + K`)
+- Quick filters by content type
+- Interactive checklist and progress indicators
+- Archive, trash and restore boards
+- Drag & drop files into a board, plus file picker
+- Responsive desktop and mobile layouts
 
-- Storage is on the host's disk; no cloud provider bucket has been provisioned.
-- Transfer currently works by uploading to the private account and downloading from the same account on another device. QR pairing and direct peer-to-peer transfer are not implemented yet.
-- Folder creation, browsing, upload, download, and delete are implemented. Rename, move, recycle bin, sharing links, multi-factor authentication, and end-to-end encryption are not implemented.
-- HTTPS is mandatory for safe internet deployment. The app uses secure session cookies in production.
-- The app has a 10 GB per-file upload limit in this starter. Reverse-proxy limits may need adjustment.
+## Data layer
+
+The UI reads and writes through a small `readData` / `useEffect` persistence boundary in `src/App.tsx`. Replace this boundary with a repository/service layer for Supabase or Firebase without changing the board and item UI model. Types are in `src/types.ts`.
+
+## Notes
+
+- Uploaded files are stored as data URLs in LocalStorage. This is suitable for a prototype and small files; for production, upload binary assets to Supabase Storage or Firebase Storage and persist their URLs.
+- Sample cover imagery uses remote Unsplash image URLs.
